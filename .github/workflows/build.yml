@@ -6,12 +6,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Install dependencies
-        run: sudo apt-get update && sudo apt-get install -y fakeroot git perl clang llvm lld unzip wget xz-utils
-      - name: Setup Theos & SDK
+        run: sudo apt-get update && sudo apt-get install -y fakeroot git perl unzip wget xz-utils
+      - name: Setup Theos, Toolchain & SDK
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh repo clone theos/theos ~/theos -- --recursive
+          mkdir -p ~/theos/toolchain/linux/iphone
+          gh release download -R theos/toolchain -p "*linux*.tar.xz" -O toolchain.tar.xz
+          tar -xf toolchain.tar.xz -C ~/theos/toolchain/linux/iphone --strip-components=1
           gh release download -R theos/sdks -p "iPhoneOS16.5.sdk.tar.xz"
           tar -xf iPhoneOS16.5.sdk.tar.xz -C ~/theos/sdks/
       - name: Build Rootless DEB
