@@ -7,10 +7,12 @@ jobs:
       - uses: actions/checkout@v4
       - name: Install dependencies
         run: sudo apt-get update && sudo apt-get install -y fakeroot git perl clang llvm lld unzip wget xz-utils
-      - name: Install Theos and SDK
+      - name: Setup Theos & SDK
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          git clone --recursive https://github.com ~/theos
-          wget -q https://github.com
+          gh repo clone theos/theos ~/theos -- --recursive
+          gh release download -R theos/sdks -p "iPhoneOS16.5.sdk.tar.xz"
           tar -xf iPhoneOS16.5.sdk.tar.xz -C ~/theos/sdks/
       - name: Build Rootless DEB
         run: |
